@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GCFT Members Portal</title>
+<style>
+  :root {
+    --navy: #1a2744;
+    --gold: #c9972b;
+    --gold-light: #f0d080;
+    --cream: #faf8f4;
+    --white: #ffffff;
+    --text: #1a2744;
+    --text-muted: #6b7280;
+    --border: #e5e0d8;
+    --success: #166534;
+    --success-bg: #dcfce7;
+    --warn-bg: #fef9c3;
+    --warn: #854d0e;
+    --danger-bg: #fee2e2;
+    --danger: #991b1b;
+    --sidebar-w: 220px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--cream); color: var(--text); font-size: 14px; }
+
+  /* LOGIN */
+  #login-screen { display: flex; align-items: center; justify-content: center; min-height: 100vh; background: var(--navy); }
+  .login-box { background: var(--white); border-radius: 16px; padding: 2.5rem; width: 100%; max-width: 380px; }
+  .login-logo { text-align: center; margin-bottom: 2rem; }
+  .login-logo .cross { font-size: 2.5rem; color: var(--gold); margin-bottom: 0.5rem; }
+  .login-logo h1 { font-size: 1.1rem; font-weight: 700; color: var(--navy); line-height: 1.3; }
+  .login-logo p { font-size: 0.78rem; color: var(--text-muted); margin-top: 4px; }
+  .login-box label { display: block; font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .login-box input { width: 100%; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 14px; margin-bottom: 1rem; outline: none; transition: border-color 0.2s; }
+  .login-box input:focus { border-color: var(--gold); }
+  .login-btn { width: 100%; background: var(--navy); color: #fff; border: none; padding: 12px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; transition: background 0.2s; }
+  .login-btn:hover { background: #263660; }
+  .login-hint { font-size: 11px; color: var(--text-muted); text-align: center; margin-top: 12px; }
+
+  /* LAYOUT */
+  #app { display: none; min-height: 100vh; }
+  .sidebar { position: fixed; top: 0; left: 0; width: var(--sidebar-w); height: 100vh; background: var(--navy); display: flex; flex-direction: column; z-index: 100; overflow-y: auto; }
+  .sidebar-brand { padding: 1.25rem 1rem; border-bottom: 1px solid rgba(255,255,255,0.08); }
+  .sidebar-brand .cross { color: var(--gold); font-size: 1.4rem; }
+  .sidebar-brand h2 { color: #fff; font-size: 0.78rem; font-weight: 700; margin-top: 4px; line-height: 1.4; letter-spacing: 0.02em; }
+  .sidebar-brand p { color: rgba(255,255,255,0.45); font-size: 0.68rem; margin-top: 2px; }
+  .nav-section { padding: 1rem 0.75rem 0; }
+  .nav-label { font-size: 10px; font-weight: 700; color: rgba(255,255,255,0.35); text-transform: uppercase; letter-spacing: 0.1em; padding: 0 0.5rem; margin-bottom: 4px; }
+  .nav-item { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 8px; color: rgba(255,255,255,0.65); cursor: pointer; font-size: 13px; margin-bottom: 2px; transition: all 0.15s; }
+  .nav-item:hover { background: rgba(255,255,255,0.08); color: #fff; }
+  .nav-item.active { background: var(--gold); color: var(--navy); font-weight: 600; }
+  .nav-item .icon { font-size: 16px; width: 20px; text-align: center; }
+  .sidebar-footer { margin-top: auto; padding: 1rem; border-top: 1px solid rgba(255,255,255,0.08); }
+  .logout-btn { display: flex; align-items: center; gap: 8px; color: rgba(255,255,255,0.5); font-size: 13px; cursor: pointer; padding: 6px 10px; border-radius: 8px; transition: all 0.15s; }
+  .logout-btn:hover { color: #fff; background: rgba(255,255,255,0.08); }
+
+  .main { margin-left: var(--sidebar-w); padding: 1.75rem 2rem; min-height: 100vh; }
+  .page { display: none; }
+  .page.active { display: block; }
+  .page-header { margin-bottom: 1.5rem; }
+  .page-header h2 { font-size: 1.3rem; font-weight: 700; color: var(--navy); }
+  .page-header p { color: var(--text-muted); font-size: 13px; margin-top: 3px; }
+
+  /* CARDS */
+  .card { background: var(--white); border-radius: 12px; border: 1px solid var(--border); padding: 1.25rem; }
+  .card-title { font-size: 13px; font-weight: 700; color: var(--navy); margin-bottom: 1rem; display: flex; align-items: center; gap: 6px; }
+  .card-title .icon { color: var(--gold); }
+
+  /* STATS ROW */
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 1.5rem; }
+  .stat-card { background: var(--white); border: 1px solid var(--border); border-radius: 12px; padding: 1.1rem; }
+  .stat-label { font-size: 11px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; }
+  .stat-val { font-size: 1.8rem; font-weight: 700; color: var(--navy); line-height: 1; }
+  .stat-sub { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+  .stat-up { color: var(--success); }
+
+  /* GRID LAYOUTS */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+  .three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+
+  /* TABLE */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead th { background: var(--cream); padding: 10px 12px; text-align: left; font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--border); }
+  tbody td { padding: 11px 12px; border-bottom: 1px solid var(--border); color: var(--text); vertical-align: middle; }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover td { background: var(--cream); }
+
+  /* BADGES */
+  .badge { display: inline-block; padding: 3px 8px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+  .badge-green { background: var(--success-bg); color: var(--success); }
+  .badge-gold { background: #fef3c7; color: #92400e; }
+  .badge-blue { background: #dbeafe; color: #1e40af; }
+  .badge-gray { background: #f3f4f6; color: #374151; }
+  .badge-red { background: var(--danger-bg); color: var(--danger); }
+  .badge-purple { background: #ede9fe; color: #5b21b6; }
+
+  /* FORM ELEMENTS */
+  .form-group { margin-bottom: 1rem; }
+  .form-group label { display: block; font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 9px 12px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 13px; color: var(--text); outline: none; transition: border-color 0.2s; font-family: inherit; background: var(--white); }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--gold); }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+
+  /* BUTTONS */
+  .btn { padding: 9px 18px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; border: none; transition: all 0.15s; display: inline-flex; align-items: center; gap: 6px; }
+  .btn-primary { background: var(--navy); color: #fff; }
+  .btn-primary:hover { background: #263660; }
+  .btn-gold { background: var(--gold); color: #fff; }
+  .btn-gold:hover { background: #b8861f; }
+  .btn-outline { background: transparent; border: 1.5px solid var(--border); color: var(--text); }
+  .btn-outline:hover { border-color: var(--navy); color: var(--navy); }
+  .btn-sm { padding: 5px 12px; font-size: 12px; }
+  .btn-danger { background: var(--danger-bg); color: var(--danger); }
+
+  /* AVATAR */
+  .avatar { width: 32px; height: 32px; border-radius: 50%; background: #dbeafe; color: #1e40af; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex-shrink: 0; }
+  .av-gold { background: #fef3c7; color: #92400e; }
+  .av-green { background: var(--success-bg); color: var(--success); }
+  .av-purple { background: #ede9fe; color: #5b21b6; }
+
+  /* REQUEST ITEMS */
+  .req-item { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .req-item:last-child { border-bottom: none; }
+  .req-icon { width: 34px; height: 34px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+  .req-body { flex: 1; }
+  .req-name { font-size: 13px; font-weight: 600; color: var(--navy); }
+  .req-desc { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .req-meta { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+
+  /* EVENT ITEM */
+  .event-item { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .event-item:last-child { border-bottom: none; }
+  .event-date-box { width: 40px; height: 40px; border-radius: 8px; background: var(--navy); display: flex; flex-direction: column; align-items: center; justify-content: center; flex-shrink: 0; }
+  .event-date-box .day { font-size: 14px; font-weight: 700; color: var(--gold); line-height: 1; }
+  .event-date-box .mon { font-size: 9px; color: rgba(255,255,255,0.6); text-transform: uppercase; }
+  .event-info { flex: 1; }
+  .event-name { font-size: 13px; font-weight: 600; color: var(--navy); }
+  .event-time { font-size: 12px; color: var(--text-muted); }
+
+  /* MODAL */
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 200; align-items: center; justify-content: center; }
+  .modal-overlay.open { display: flex; }
+  .modal { background: var(--white); border-radius: 16px; padding: 1.75rem; width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto; }
+  .modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; }
+  .modal-header h3 { font-size: 1rem; font-weight: 700; color: var(--navy); }
+  .modal-close { background: none; border: none; font-size: 1.3rem; color: var(--text-muted); cursor: pointer; padding: 4px; }
+
+  /* TOAST */
+  #toast { position: fixed; bottom: 24px; right: 24px; background: var(--navy); color: #fff; padding: 12px 20px; border-radius: 10px; font-size: 13px; font-weight: 500; z-index: 999; opacity: 0; transform: translateY(10px); transition: all 0.3s; pointer-events: none; }
+  #toast.show { opacity: 1; transform: translateY(0); }
+
+  /* SEARCH */
+  .search-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 1rem; }
+  .search-input { flex: 1; padding: 9px 12px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 13px; outline: none; }
+  .search-input:focus { border-color: var(--gold); }
+
+  /* ATTENDANCE CHART */
+  .att-bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .att-bar-label { font-size: 12px; color: var(--text-muted); width: 80px; flex-shrink: 0; }
+  .att-bar-wrap { flex: 1; height: 10px; background: var(--cream); border-radius: 5px; overflow: hidden; }
+  .att-bar { height: 100%; border-radius: 5px; background: var(--navy); }
+  .att-bar-val { font-size: 12px; color: var(--navy); font-weight: 600; width: 36px; text-align: right; flex-shrink: 0; }
+
+  /* DEPT CARD */
+  .dept-pill { display: inline-flex; align-items: center; gap: 6px; background: var(--cream); border: 1px solid var(--border); border-radius: 8px; padding: 6px 12px; font-size: 12px; font-weight: 600; color: var(--navy); margin: 4px; }
+  .dept-count { background: var(--navy); color: var(--gold); border-radius: 20px; padding: 1px 7px; font-size: 11px; }
+
+  /* ARCHIVE */
+  .archive-item { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .archive-item:last-child { border-bottom: none; }
+  .archive-icon { width: 36px; height: 36px; border-radius: 8px; background: var(--cream); display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+  .archive-info { flex: 1; }
+  .archive-title { font-size: 13px; font-weight: 600; color: var(--navy); }
+  .archive-meta { font-size: 11px; color: var(--text-muted); }
+
+  /* COMMUNICATION */
+  .comm-option { border: 1.5px solid var(--border); border-radius: 10px; padding: 1rem; cursor: pointer; transition: border-color 0.2s; margin-bottom: 8px; }
+  .comm-option:hover, .comm-option.selected { border-color: var(--gold); }
+  .comm-option h4 { font-size: 13px; font-weight: 700; color: var(--navy); }
+  .comm-option p { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+  /* MOBILE */
+  @media (max-width: 768px) {
+    :root { --sidebar-w: 0px; }
+    .sidebar { transform: translateX(-220px); transition: transform 0.3s; }
+    .sidebar.open { transform: translateX(0); width: 220px; }
+    .main { margin-left: 0; padding: 1rem; }
+    .two-col, .three-col, .form-row, .form-row-3 { grid-template-columns: 1fr; }
+    .stats-grid { grid-template-columns: 1fr 1fr; }
+    .mobile-menu-btn { display: flex; }
+  }
+  .mobile-menu-btn { display: none; position: fixed; top: 12px; left: 12px; z-index: 150; background: var(--navy); color: #fff; border: none; border-radius: 8px; padding: 8px 10px; font-size: 18px; cursor: pointer; }
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">
+      <div class="cross">✝</div>
+      <h1>Glorious Christian Fellowship Tabernacle</h1>
+      <p>Members Portal</p>
+    </div>
+    <div class="form-group">
+      <label>Email address</label>
+      <input type="email" id="login-email" placeholder="you@gcft.org" value="admin@gcft.org">
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" id="login-pass" placeholder="••••••••" value="password">
+    </div>
+    <button class="login-btn" onclick="doLogin()">Sign in to portal</button>
+    <p class="login-hint">Demo: any email + any password works</p>
+  </div>
+</div>
+
+<!-- MOBILE MENU -->
+<button class="mobile-menu-btn" onclick="toggleSidebar()">☰</button>
+
+<!-- APP -->
+<div id="app">
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="cross">✝</div>
+      <h2>Glorious Christian Fellowship Tabernacle</h2>
+      <p>Members Portal</p>
+    </div>
+
+    <div class="nav-section">
+      <p class="nav-label">Overview</p>
+      <div class="nav-item active" onclick="showPage('dashboard')"><span class="icon">⊞</span> Dashboard</div>
+      <div class="nav-item" onclick="showPage('members')"><span class="icon">👥</span> Members</div>
+      <div class="nav-item" onclick="showPage('visitors')"><span class="icon">👤</span> Visitors & Follow-up</div>
+    </div>
+
+    <div class="nav-section">
+      <p class="nav-label">Ministry</p>
+      <div class="nav-item" onclick="showPage('prayer')"><span class="icon">🙏</span> Prayer & Care</div>
+      <div class="nav-item" onclick="showPage('attendance')"><span class="icon">📊</span> Attendance</div>
+      <div class="nav-item" onclick="showPage('events')"><span class="icon">📅</span> Events</div>
+    </div>
+
+    <div class="nav-section">
+      <p class="nav-label">Resources</p>
+      <div class="nav-item" onclick="showPage('archive')"><span class="icon">🗂</span> Archives</div>
+      <div class="nav-item" onclick="showPage('comms')"><span class="icon">📣</span> Communication</div>
+      <div class="nav-item" onclick="showPage('survey')"><span class="icon">📋</span> Surveys</div>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="logout-btn" onclick="doLogout()"><span>⬅</span> Sign out</div>
+    </div>
+  </nav>
+
+  <main class="main">
+
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-header">
+        <h2>Dashboard</h2>
+        <p>Welcome back. Here's your church at a glance.</p>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-label">Total members</div><div class="stat-val">1,284</div><div class="stat-sub stat-up">↑ 12 this month</div></div>
+        <div class="stat-card"><div class="stat-label">Sunday attendance</div><div class="stat-val">847</div><div class="stat-sub">Last Sunday</div></div>
+        <div class="stat-card"><div class="stat-label">New visitors</div><div class="stat-val">23</div><div class="stat-sub">Last 30 days</div></div>
+        <div class="stat-card"><div class="stat-label">Open requests</div><div class="stat-val">9</div><div class="stat-sub" style="color:var(--danger)">3 urgent</div></div>
+      </div>
+      <div class="two-col">
+        <div class="card">
+          <div class="card-title"><span class="icon">👥</span> Recent members</div>
+          <table>
+            <tbody>
+              <tr><td><div style="display:flex;align-items:center;gap:8px"><div class="avatar av-gold">AO</div><div><div style="font-weight:600">Adaeze Okonkwo</div><div style="font-size:11px;color:var(--text-muted)">Choir · Jun 2025</div></div></div></td><td><span class="badge badge-blue">Baptised</span></td></tr>
+              <tr><td><div style="display:flex;align-items:center;gap:8px"><div class="avatar">TF</div><div><div style="font-weight:600">Tunde Fashola</div><div style="font-size:11px;color:var(--text-muted)">Ushers · May 2025</div></div></div></td><td><span class="badge badge-green">Active</span></td></tr>
+              <tr><td><div style="display:flex;align-items:center;gap:8px"><div class="avatar av-purple">CE</div><div><div style="font-weight:600">Chisom Eze</div><div style="font-size:11px;color:var(--text-muted)">Media · Apr 2025</div></div></div></td><td><span class="badge badge-gold">New</span></td></tr>
+              <tr><td><div style="display:flex;align-items:center;gap:8px"><div class="avatar av-green">BA</div><div><div style="font-weight:600">Blessing Adeyemi</div><div style="font-size:11px;color:var(--text-muted)">Prayer · Mar 2025</div></div></div></td><td><span class="badge badge-blue">Baptised</span></td></tr>
+            </tbody>
+          </table>
+          <div style="margin-top:12px"><button class="btn btn-outline btn-sm" onclick="showPage('members')">View all members →</button></div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span class="icon">🙏</span> Recent requests</div>
+          <div class="req-item"><div class="req-icon" style="background:#ede9fe">🙏</div><div class="req-body"><div class="req-name">Prayer request</div><div class="req-desc">Healing — M. Okafor</div><div class="req-meta">2 hrs ago · Assigned to Pastor</div></div><span class="badge badge-gold">Open</span></div>
+          <div class="req-item"><div class="req-icon" style="background:var(--success-bg)">💬</div><div class="req-body"><div class="req-name">Counselling</div><div class="req-desc">Marriage guidance — Anonymous</div><div class="req-meta">Yesterday · Pending</div></div><span class="badge badge-red">Urgent</span></div>
+          <div class="req-item"><div class="req-icon" style="background:#fef3c7">🤝</div><div class="req-body"><div class="req-name">Welfare</div><div class="req-desc">Food support — B. Nwosu</div><div class="req-meta">2 days ago · In progress</div></div><span class="badge badge-blue">Active</span></div>
+          <div style="margin-top:12px"><button class="btn btn-outline btn-sm" onclick="showPage('prayer')">View all requests →</button></div>
+        </div>
+      </div>
+      <div class="two-col">
+        <div class="card">
+          <div class="card-title"><span class="icon">📅</span> Upcoming events</div>
+          <div class="event-item"><div class="event-date-box"><div class="day">22</div><div class="mon">Jun</div></div><div class="event-info"><div class="event-name">Midweek Bible Study</div><div class="event-time">6:00 PM · Main Hall</div></div></div>
+          <div class="event-item"><div class="event-date-box"><div class="day">25</div><div class="mon">Jun</div></div><div class="event-info"><div class="event-name">Youth Fellowship</div><div class="event-time">4:00 PM · Youth Centre</div></div></div>
+          <div class="event-item"><div class="event-date-box"><div class="day">29</div><div class="mon">Jun</div></div><div class="event-info"><div class="event-name">Sunday Service</div><div class="event-time">9:00 AM · All campuses</div></div></div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span class="icon">🏢</span> Departments</div>
+          <div>
+            <div class="dept-pill">🎵 Choir <span class="dept-count">98</span></div>
+            <div class="dept-pill">🤝 Ushers <span class="dept-count">69</span></div>
+            <div class="dept-pill">📸 Media <span class="dept-count">48</span></div>
+            <div class="dept-pill">🙏 Prayer <span class="dept-count">78</span></div>
+            <div class="dept-pill">📖 Sanctuary <span class="dept-count">55</span></div>
+            <div class="dept-pill">👶 Children <span class="dept-count">42</span></div>
+            <div class="dept-pill">🎸 Worship <span class="dept-count">36</span></div>
+            <div class="dept-pill">🚗 Protocol <span class="dept-count">29</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MEMBERS -->
+    <div class="page" id="page-members">
+      <div class="page-header">
+        <h2>Member database</h2>
+        <p>View, add, and manage all church members.</p>
+      </div>
+      <div class="card" style="margin-bottom:1rem">
+        <div class="search-bar">
+          <input class="search-input" type="text" placeholder="Search by name, phone, or department..." oninput="filterMembers(this.value)">
+          <button class="btn btn-primary" onclick="openModal('add-member-modal')">+ Add member</button>
+        </div>
+        <div class="table-wrap">
+          <table id="members-table">
+            <thead><tr><th>Name</th><th>Phone</th><th>Department</th><th>Joined</th><th>Baptism</th><th>Status</th><th></th></tr></thead>
+            <tbody id="members-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- VISITORS -->
+    <div class="page" id="page-visitors">
+      <div class="page-header">
+        <h2>Visitors & follow-up</h2>
+        <p>Register first-time visitors and track their journey into membership.</p>
+      </div>
+      <div class="two-col">
+        <div class="card">
+          <div class="card-title"><span class="icon">👤</span> Register a visitor</div>
+          <div class="form-group"><label>Full name</label><input type="text" id="v-name" placeholder="First and last name"></div>
+          <div class="form-row">
+            <div class="form-group"><label>Phone</label><input type="text" id="v-phone" placeholder="+234..."></div>
+            <div class="form-group"><label>Email</label><input type="email" id="v-email" placeholder="Optional"></div>
+          </div>
+          <div class="form-group"><label>How did they hear about us?</label>
+            <select id="v-source"><option>Walk-in</option><option>Friend / family</option><option>Social media</option><option>Online search</option><option>Event / programme</option></select>
+          </div>
+          <div class="form-group"><label>Assign follow-up counsellor</label>
+            <select id="v-counsellor"><option>Pastor Emmanuel</option><option>Deacon Abayomi</option><option>Sister Ngozi</option><option>Brother Taiwo</option></select>
+          </div>
+          <div class="form-group"><label>Notes</label><textarea id="v-notes" rows="3" placeholder="Any additional notes..."></textarea></div>
+          <button class="btn btn-primary" onclick="registerVisitor()">Register & assign follow-up</button>
+        </div>
+        <div class="card">
+          <div class="card-title"><span class="icon">📋</span> Follow-up tracker</div>
+          <div id="visitor-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PRAYER & CARE -->
+    <div class="page" id="page-prayer">
+      <div class="page-header">
+        <h2>Prayer & care requests</h2>
+        <p>Manage prayer, counselling, and welfare requests from members.</p>
+      </div>
+      <div style="margin-bottom:1rem;display:flex;gap:8px">
+        <button class="btn btn-primary btn-sm" onclick="openModal('prayer-modal')">+ New request</button>
+        <button class="btn btn-outline btn-sm" onclick="filterReqs('all')">All</button>
+        <button class="btn btn-outline btn-sm" onclick="filterReqs('Prayer')">Prayer</button>
+        <button class="btn btn-outline btn-sm" onclick="filterReqs('Counselling')">Counselling</button>
+        <button class="btn btn-outline btn-sm" onclick="filterReqs('Welfare')">Welfare</button>
+      </div>
+      <div class="card">
+        <div id="prayer-list"></div>
+      </div>
+    </div>
+
+    <!-- ATTENDANCE -->
+    <div class="page" id="page-attendance">
+      <div class="page-header">
+        <h2>Attendance tracking</h2>
+        <p>Log and view attendance for all services and meetings.</p>
+      </div>
+      <div class="two-col">
+        <div class="card">
+          <div class="card-title"><span class="icon">📝</span> Record attendance</div>
+          <div class="form-group"><label>Service / programme</label>
+            <select id="att-service"><option>Sunday service</option><option>Midweek Bible study</option><option>Youth fellowship</option><option>Prayer meeting</option><option>Departmental meeting</option><option>Special programme</option></select>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Date</label><input type="date" id="att-date"></div>
+            <div class="form-group"><label>Count</label><input type="number" id="att-count" placeholder="e.g. 450"></div>
+          </div>
+          <div class="form-group"><label>Notes</label><input type="text" id="att-notes" placeholder="Any observations..."></div>
+          <button class="btn btn-primary" onclick="logAttendance()">Save record</button>
+        </div>
+        <div class="card">
+          <div class="card-title"><span class="icon">📊</span> Attendance trend</div>
+          <div id="att-chart"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="icon">📋</span> Recent records</div>
+        <div class="table-wrap">
+          <table><thead><tr><th>Service</th><th>Date</th><th>Count</th><th>Notes</th></tr></thead>
+          <tbody id="att-tbody"></tbody></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- EVENTS -->
+    <div class="page" id="page-events">
+      <div class="page-header">
+        <h2>Events & programmes</h2>
+        <p>Create and manage upcoming church events.</p>
+      </div>
+      <div style="margin-bottom:1rem"><button class="btn btn-primary" onclick="openModal('event-modal')">+ Add event</button></div>
+      <div class="card">
+        <div id="events-list"></div>
+      </div>
+    </div>
+
+    <!-- ARCHIVE -->
+    <div class="page" id="page-archive">
+      <div class="page-header">
+        <h2>Church archives</h2>
+        <p>Sermons, reports, testimonies, and church history.</p>
+      </div>
+      <div style="margin-bottom:1rem"><button class="btn btn-primary" onclick="openModal('archive-modal')">+ Add item</button></div>
+      <div class="three-col">
+        <div class="card">
+          <div class="card-title"><span class="icon">🎙</span> Sermons</div>
+          <div id="archive-sermons"></div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span class="icon">📄</span> Reports</div>
+          <div id="archive-reports"></div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span class="icon">✨</span> Testimonies</div>
+          <div id="archive-testimonies"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- COMMUNICATION -->
+    <div class="page" id="page-comms">
+      <div class="page-header">
+        <h2>Communication centre</h2>
+        <p>Send messages to members by SMS, email, or WhatsApp broadcast.</p>
+      </div>
+      <div class="two-col">
+        <div class="card">
+          <div class="card-title"><span class="icon">✉️</span> Compose message</div>
+          <div class="form-group"><label>Channel</label>
+            <div>
+              <div class="comm-option selected" onclick="selectChannel(this,'SMS')"><h4>📱 SMS</h4><p>Send to all members' phone numbers</p></div>
+              <div class="comm-option" onclick="selectChannel(this,'Email')"><h4>📧 Email newsletter</h4><p>Formatted email to all email addresses</p></div>
+              <div class="comm-option" onclick="selectChannel(this,'WhatsApp')"><h4>💬 WhatsApp broadcast</h4><p>Message to WhatsApp group / broadcast list</p></div>
+            </div>
+          </div>
+          <div class="form-group"><label>Audience</label>
+            <select><option>All members</option><option>Department leads only</option><option>New members (last 90 days)</option><option>Uncontacted visitors</option></select>
+          </div>
+          <div class="form-group"><label>Subject / title</label><input type="text" id="msg-subject" placeholder="e.g. Sunday service reminder"></div>
+          <div class="form-group"><label>Message</label><textarea id="msg-body" rows="5" placeholder="Type your message here..."></textarea></div>
+          <button class="btn btn-gold" onclick="sendMessage()">Send message</button>
+        </div>
+        <div class="card">
+          <div class="card-title"><span class="icon">📜</span> Message history</div>
+          <div id="msg-history"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SURVEY -->
+    <div class="page" id="page-survey">
+      <div class="page-header">
+        <h2>Surveys & feedback</h2>
+        <p>Collect member feedback, run surveys, and receive testimonies.</p>
+      </div>
+      <div class="two-col">
+        <div class="card">
+          <div class="card-title"><span class="icon">📋</span> Submit feedback / testimony</div>
+          <div class="form-group"><label>Your name (optional)</label><input type="text" id="surv-name" placeholder="Anonymous if left blank"></div>
+          <div class="form-group"><label>Type</label>
+            <select id="surv-type"><option>General feedback</option><option>Testimony</option><option>Suggestion</option><option>Service review</option></select>
+          </div>
+          <div class="form-group"><label>Message</label><textarea id="surv-msg" rows="5" placeholder="Share your thoughts, testimony, or suggestion..."></textarea></div>
+          <div class="form-group"><label>Overall satisfaction</label>
+            <div style="display:flex;gap:8px;margin-top:4px" id="rating-stars">
+              <span style="font-size:1.5rem;cursor:pointer" onclick="setRating(1)">☆</span>
+              <span style="font-size:1.5rem;cursor:pointer" onclick="setRating(2)">☆</span>
+              <span style="font-size:1.5rem;cursor:pointer" onclick="setRating(3)">☆</span>
+              <span style="font-size:1.5rem;cursor:pointer" onclick="setRating(4)">☆</span>
+              <span style="font-size:1.5rem;cursor:pointer" onclick="setRating(5)">☆</span>
+            </div>
+          </div>
+          <button class="btn btn-primary" onclick="submitSurvey()">Submit</button>
+        </div>
+        <div class="card">
+          <div class="card-title"><span class="icon">💬</span> Recent submissions</div>
+          <div id="survey-list"></div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- MODALS -->
+<div class="modal-overlay" id="add-member-modal">
+  <div class="modal">
+    <div class="modal-header"><h3>Add new member</h3><button class="modal-close" onclick="closeModal('add-member-modal')">✕</button></div>
+    <div class="form-row"><div class="form-group"><label>First name</label><input type="text" id="m-first" placeholder="First name"></div><div class="form-group"><label>Last name</label><input type="text" id="m-last" placeholder="Last name"></div></div>
+    <div class="form-row"><div class="form-group"><label>Phone</label><input type="text" id="m-phone" placeholder="+234..."></div><div class="form-group"><label>Email</label><input type="email" id="m-email" placeholder="email@example.com"></div></div>
+    <div class="form-row"><div class="form-group"><label>Occupation</label><input type="text" id="m-occ" placeholder="e.g. Teacher"></div><div class="form-group"><label>Department</label>
+      <select id="m-dept"><option>Choir</option><option>Ushers</option><option>Media</option><option>Prayer</option><option>Sanctuary</option><option>Children</option><option>Worship</option><option>Protocol</option></select></div></div>
+    <div class="form-row"><div class="form-group"><label>Date joined</label><input type="date" id="m-joined"></div><div class="form-group"><label>Baptism status</label>
+      <select id="m-baptism"><option>Baptised</option><option>Not yet baptised</option><option>Unknown</option></select></div></div>
+    <div class="form-group"><label>Family status</label>
+      <select id="m-family"><option>Single</option><option>Married</option><option>Married with children</option><option>Widowed</option></select></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:1rem">
+      <button class="btn btn-outline" onclick="closeModal('add-member-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="addMember()">Save member</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="prayer-modal">
+  <div class="modal">
+    <div class="modal-header"><h3>New request</h3><button class="modal-close" onclick="closeModal('prayer-modal')">✕</button></div>
+    <div class="form-group"><label>Member name</label><input type="text" id="pr-name" placeholder="Name or Anonymous"></div>
+    <div class="form-group"><label>Request type</label>
+      <select id="pr-type"><option>Prayer</option><option>Counselling</option><option>Welfare</option></select></div>
+    <div class="form-group"><label>Details</label><textarea id="pr-detail" rows="4" placeholder="Describe the request..."></textarea></div>
+    <div class="form-group"><label>Assign to</label>
+      <select id="pr-assign"><option>Pastor Emmanuel</option><option>Deacon Abayomi</option><option>Sister Ngozi</option><option>Welfare team</option></select></div>
+    <div class="form-group"><label>Priority</label>
+      <select id="pr-priority"><option>Normal</option><option>Urgent</option></select></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:1rem">
+      <button class="btn btn-outline" onclick="closeModal('prayer-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="addRequest()">Submit request</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="event-modal">
+  <div class="modal">
+    <div class="modal-header"><h3>Add event</h3><button class="modal-close" onclick="closeModal('event-modal')">✕</button></div>
+    <div class="form-group"><label>Event name</label><input type="text" id="ev-name" placeholder="e.g. Annual Convention"></div>
+    <div class="form-row">
+      <div class="form-group"><label>Date</label><input type="date" id="ev-date"></div>
+      <div class="form-group"><label>Time</label><input type="time" id="ev-time"></div>
+    </div>
+    <div class="form-group"><label>Location</label><input type="text" id="ev-loc" placeholder="e.g. Main Auditorium"></div>
+    <div class="form-group"><label>Type</label>
+      <select id="ev-type"><option>In person</option><option>Livestream</option><option>Hybrid</option></select></div>
+    <div class="form-group"><label>Description</label><textarea id="ev-desc" rows="3" placeholder="Brief description..."></textarea></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:1rem">
+      <button class="btn btn-outline" onclick="closeModal('event-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="addEvent()">Save event</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="archive-modal">
+  <div class="modal">
+    <div class="modal-header"><h3>Add archive item</h3><button class="modal-close" onclick="closeModal('archive-modal')">✕</button></div>
+    <div class="form-group"><label>Title</label><input type="text" id="ar-title" placeholder="e.g. Sunday sermon — Faith and courage"></div>
+    <div class="form-row">
+      <div class="form-group"><label>Category</label>
+        <select id="ar-cat"><option>Sermon</option><option>Report</option><option>Testimony</option></select></div>
+      <div class="form-group"><label>Date</label><input type="date" id="ar-date"></div>
+    </div>
+    <div class="form-group"><label>Speaker / Author</label><input type="text" id="ar-speaker" placeholder="Name"></div>
+    <div class="form-group"><label>Link or file (optional)</label><input type="text" id="ar-link" placeholder="https://..."></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:1rem">
+      <button class="btn btn-outline" onclick="closeModal('archive-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="addArchive()">Save item</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────
+let members = [
+  {id:1,first:'Adaeze',last:'Okonkwo',phone:'+234 801 234 5678',email:'adaeze@example.com',occ:'Teacher',dept:'Choir',joined:'2025-06-01',baptism:'Baptised',family:'Single',status:'Active'},
+  {id:2,first:'Tunde',last:'Fashola',phone:'+234 802 345 6789',email:'tunde@example.com',occ:'Engineer',dept:'Ushers',joined:'2025-05-10',baptism:'Baptised',family:'Married',status:'Active'},
+  {id:3,first:'Chisom',last:'Eze',phone:'+234 803 456 7890',email:'chisom@example.com',occ:'Graphic Designer',dept:'Media',joined:'2025-04-15',baptism:'Not yet baptised',family:'Single',status:'New'},
+  {id:4,first:'Blessing',last:'Adeyemi',phone:'+234 804 567 8901',email:'blessing@example.com',occ:'Nurse',dept:'Prayer',joined:'2025-03-20',baptism:'Baptised',family:'Married with children',status:'Active'},
+  {id:5,first:'Emeka',last:'Nwosu',phone:'+234 805 678 9012',email:'emeka@example.com',occ:'Accountant',dept:'Sanctuary',joined:'2024-11-01',baptism:'Baptised',family:'Married',status:'Active'},
+];
+
+let visitors = [
+  {id:1,name:'Funke Adeola',phone:'+234 806 111 2222',email:'',source:'Friend / family',counsellor:'Pastor Emmanuel',notes:'Very receptive',date:'2025-06-15',status:'Contacted'},
+  {id:2,name:'James Mba',phone:'+234 807 222 3333',email:'james@mail.com',source:'Social media',counsellor:'Deacon Abayomi',notes:'',date:'2025-06-12',status:'Pending'},
+  {id:3,name:'Grace Onyeka',phone:'+234 808 333 4444',email:'',source:'Walk-in',counsellor:'Sister Ngozi',notes:'Interested in choir',date:'2025-06-08',status:'Integrated'},
+];
+
+let requests = [
+  {id:1,name:'M. Okafor',type:'Prayer',detail:'Healing for family member',assign:'Pastor Emmanuel',priority:'Normal',date:'2025-06-18',status:'Open'},
+  {id:2,name:'Anonymous',type:'Counselling',detail:'Marriage guidance needed',assign:'Deacon Abayomi',priority:'Urgent',date:'2025-06-17',status:'Open'},
+  {id:3,name:'B. Nwosu',type:'Welfare',detail:'Food support needed',assign:'Welfare team',priority:'Normal',date:'2025-06-16',status:'Active'},
+  {id:4,name:'K. Afolabi',type:'Prayer',detail:'Job breakthrough',assign:'Pastor Emmanuel',priority:'Normal',date:'2025-06-15',status:'Resolved'},
+];
+
+let events = [
+  {id:1,name:'Midweek Bible Study',date:'2025-06-22',time:'18:00',loc:'Main Hall',type:'In person',desc:'Weekly in-depth study of the Scriptures'},
+  {id:2,name:'Youth Fellowship',date:'2025-06-25',time:'16:00',loc:'Youth Centre',type:'In person',desc:'Monthly youth gathering and worship'},
+  {id:3,name:'Sunday Service',date:'2025-06-29',time:'09:00',loc:'All campuses',type:'Livestream',desc:''},
+  {id:4,name:'Ministers Conference',date:'2025-07-05',time:'10:00',loc:'Auditorium',type:'In person',desc:'Annual gathering of leaders and ministers'},
+];
+
+let archives = [
+  {id:1,title:'Faith in the Storm',cat:'Sermon',date:'2025-06-15',speaker:'Pastor Emmanuel',link:''},
+  {id:2,title:'Q1 2025 Church Report',cat:'Report',date:'2025-04-01',speaker:'Secretary',link:''},
+  {id:3,title:'Miraculous healing testimony',cat:'Testimony',date:'2025-05-20',speaker:'Sister Funke',link:''},
+  {id:4,title:'Walking in Purpose',cat:'Sermon',date:'2025-06-08',speaker:'Guest Minister',link:''},
+];
+
+let attendance = [
+  {service:'Sunday service',date:'2025-06-15',count:847,notes:'Good turnout'},
+  {service:'Midweek Bible study',date:'2025-06-11',count:312,notes:''},
+  {service:'Prayer meeting',date:'2025-06-13',count:198,notes:'Revival atmosphere'},
+];
+
+let messages = [
+  {channel:'SMS',subject:'Sunday reminder',body:'Join us this Sunday at 9am. God bless!',audience:'All members',date:'2025-06-14'},
+  {channel:'Email',subject:'Youth fellowship update',body:'Youth fellowship holds this Saturday.',audience:'All members',date:'2025-06-10'},
+];
+
+let surveys = [
+  {name:'Anonymous',type:'Testimony',msg:'God healed my mother last Sunday. To God be the glory!',rating:5,date:'2025-06-16'},
+  {name:'Emeka N.',type:'Suggestion',msg:'Please add more parking space near the main entrance.',rating:4,date:'2025-06-14'},
+];
+
+let currentRating = 0;
+let currentChannel = 'SMS';
+let memberId = 10;
+
+// ── NAVIGATION ─────────────────────────────────────────────
+function doLogin() {
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  renderAll();
+}
+
+function doLogout() {
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('login-screen').style.display = 'flex';
+}
+
+function showPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  const items = document.querySelectorAll('.nav-item');
+  items.forEach(i => { if (i.getAttribute('onclick') && i.getAttribute('onclick').includes("'" + page + "'")) i.classList.add('active'); });
+  if (window.innerWidth <= 768) document.getElementById('sidebar').classList.remove('open');
+}
+
+function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); }
+
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function showToast(msg) {
+  const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+// ── RENDER ─────────────────────────────────────────────────
+function renderAll() { renderMembers(); renderVisitors(); renderRequests(); renderAttendance(); renderEvents(); renderArchives(); renderMessages(); renderSurveys(); setAttDate(); }
+
+function renderMembers(list) {
+  const data = list || members;
+  const tbody = document.getElementById('members-tbody');
+  tbody.innerHTML = data.map(m => `
+    <tr>
+      <td><div style="display:flex;align-items:center;gap:8px">
+        <div class="avatar" style="background:#dbeafe;color:#1e40af">${m.first[0]}${m.last[0]}</div>
+        <div><div style="font-weight:600">${m.first} ${m.last}</div><div style="font-size:11px;color:var(--text-muted)">${m.email||''}</div></div>
+      </div></td>
+      <td>${m.phone}</td>
+      <td><span class="badge badge-gray">${m.dept}</span></td>
+      <td>${m.joined}</td>
+      <td><span class="badge ${m.baptism==='Baptised'?'badge-blue':'badge-gray'}">${m.baptism}</span></td>
+      <td><span class="badge ${m.status==='Active'?'badge-green':'badge-gold'}">${m.status}</span></td>
+      <td><button class="btn btn-outline btn-sm btn-danger" onclick="deleteMember(${m.id})">Remove</button></td>
+    </tr>`).join('');
+}
+
+function filterMembers(val) {
+  const q = val.toLowerCase();
+  renderMembers(members.filter(m => (m.first+' '+m.last+m.phone+m.dept).toLowerCase().includes(q)));
+}
+
+function addMember() {
+  const first = document.getElementById('m-first').value.trim();
+  const last = document.getElementById('m-last').value.trim();
+  if (!first || !last) { showToast('Please enter first and last name'); return; }
+  members.unshift({id: ++memberId, first, last,
+    phone: document.getElementById('m-phone').value,
+    email: document.getElementById('m-email').value,
+    occ: document.getElementById('m-occ').value,
+    dept: document.getElementById('m-dept').value,
+    joined: document.getElementById('m-joined').value || new Date().toISOString().split('T')[0],
+    baptism: document.getElementById('m-baptism').value,
+    family: document.getElementById('m-family').value,
+    status: 'New'
+  });
+  closeModal('add-member-modal');
+  renderMembers();
+  showToast('✓ Member added successfully');
+}
+
+function deleteMember(id) {
+  members = members.filter(m => m.id !== id); renderMembers();
+  showToast('Member removed');
+}
+
+function renderVisitors() {
+  const el = document.getElementById('visitor-list');
+  el.innerHTML = visitors.length ? visitors.map(v => `
+    <div class="req-item">
+      <div class="req-icon" style="background:#dbeafe;font-size:18px">👤</div>
+      <div class="req-body">
+        <div class="req-name">${v.name}</div>
+        <div class="req-desc">${v.phone} · ${v.source}</div>
+        <div class="req-meta">Assigned: ${v.counsellor} · ${v.date}</div>
+      </div>
+      <span class="badge ${v.status==='Integrated'?'badge-green':v.status==='Contacted'?'badge-blue':'badge-gold'}">${v.status}</span>
+    </div>`).join('') : '<p style="color:var(--text-muted);font-size:13px">No visitors registered yet.</p>';
+}
+
+function registerVisitor() {
+  const name = document.getElementById('v-name').value.trim();
+  if (!name) { showToast('Please enter visitor name'); return; }
+  visitors.unshift({id: Date.now(), name, phone: document.getElementById('v-phone').value,
+    email: document.getElementById('v-email').value, source: document.getElementById('v-source').value,
+    counsellor: document.getElementById('v-counsellor').value, notes: document.getElementById('v-notes').value,
+    date: new Date().toISOString().split('T')[0], status: 'Pending'});
+  document.getElementById('v-name').value = '';
+  document.getElementById('v-phone').value = '';
+  document.getElementById('v-email').value = '';
+  document.getElementById('v-notes').value = '';
+  renderVisitors(); showToast('✓ Visitor registered and follow-up assigned');
+}
+
+function renderRequests(filter) {
+  const data = filter && filter !== 'all' ? requests.filter(r => r.type === filter) : requests;
+  const icons = {Prayer:'🙏',Counselling:'💬',Welfare:'🤝'};
+  document.getElementById('prayer-list').innerHTML = data.map(r => `
+    <div class="req-item">
+      <div class="req-icon" style="background:${r.type==='Prayer'?'#ede9fe':r.type==='Counselling'?'var(--success-bg)':'#fef3c7'}">${icons[r.type]}</div>
+      <div class="req-body">
+        <div class="req-name">${r.type} · ${r.name}</div>
+        <div class="req-desc">${r.detail}</div>
+        <div class="req-meta">Assigned to: ${r.assign} · ${r.date}</div>
+      </div>
+      <span class="badge ${r.status==='Resolved'?'badge-green':r.priority==='Urgent'?'badge-red':'badge-gold'}">${r.priority==='Urgent'&&r.status!=='Resolved'?'Urgent':r.status}</span>
+    </div>`).join('') || '<p style="color:var(--text-muted);font-size:13px;padding:1rem 0">No requests found.</p>';
+}
+
+function filterReqs(f) { renderRequests(f); }
+
+function addRequest() {
+  const name = document.getElementById('pr-name').value.trim() || 'Anonymous';
+  requests.unshift({id: Date.now(), name, type: document.getElementById('pr-type').value,
+    detail: document.getElementById('pr-detail').value, assign: document.getElementById('pr-assign').value,
+    priority: document.getElementById('pr-priority').value, date: new Date().toISOString().split('T')[0], status:'Open'});
+  closeModal('prayer-modal'); renderRequests(); showToast('✓ Request submitted');
+}
+
+function setAttDate() { const d = document.getElementById('att-date'); if(d) d.value = new Date().toISOString().split('T')[0]; }
+
+function renderAttendance() {
+  const tbody = document.getElementById('att-tbody');
+  tbody.innerHTML = attendance.map(a => `<tr><td>${a.service}</td><td>${a.date}</td><td style="font-weight:700">${a.count.toLocaleString()}</td><td style="color:var(--text-muted)">${a.notes}</td></tr>`).join('');
+  const chart = document.getElementById('att-chart');
+  const max = Math.max(...attendance.map(a => a.count), 1);
+  chart.innerHTML = attendance.map(a => `
+    <div class="att-bar-row">
+      <div class="att-bar-label">${a.service.split(' ')[0]}</div>
+      <div class="att-bar-wrap"><div class="att-bar" style="width:${Math.round(a.count/max*100)}%"></div></div>
+      <div class="att-bar-val">${a.count}</div>
+    </div>`).join('');
+}
+
+function logAttendance() {
+  const count = parseInt(document.getElementById('att-count').value);
+  if (!count) { showToast('Please enter a count'); return; }
+  attendance.unshift({service: document.getElementById('att-service').value,
+    date: document.getElementById('att-date').value, count,
+    notes: document.getElementById('att-notes').value});
+  document.getElementById('att-count').value = '';
+  document.getElementById('att-notes').value = '';
+  renderAttendance(); showToast('✓ Attendance recorded');
+}
+
+function renderEvents() {
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  document.getElementById('events-list').innerHTML = events.map(e => {
+    const d = new Date(e.date);
+    return `<div class="event-item">
+      <div class="event-date-box"><div class="day">${d.getDate()}</div><div class="mon">${months[d.getMonth()]}</div></div>
+      <div class="event-info">
+        <div class="event-name">${e.name}</div>
+        <div class="event-time">${e.time} · ${e.loc}</div>
+        ${e.desc?`<div style="font-size:11px;color:var(--text-muted);margin-top:2px">${e.desc}</div>`:''}
+      </div>
+      <span class="badge ${e.type==='In person'?'badge-purple':'badge-green'}">${e.type}</span>
+    </div>`;}).join('');
+}
+
+function addEvent() {
+  const name = document.getElementById('ev-name').value.trim();
+  if (!name) { showToast('Please enter event name'); return; }
+  events.unshift({id: Date.now(), name, date: document.getElementById('ev-date').value,
+    time: document.getElementById('ev-time').value, loc: document.getElementById('ev-loc').value,
+    type: document.getElementById('ev-type').value, desc: document.getElementById('ev-desc').value});
+  events.sort((a,b) => new Date(a.date) - new Date(b.date));
+  closeModal('event-modal'); renderEvents(); showToast('✓ Event added');
+}
+
+function renderArchives() {
+  const icons = {Sermon:'🎙',Report:'📄',Testimony:'✨'};
+  ['Sermon','Report','Testimony'].forEach(cat => {
+    const key = 'archive-'+cat.toLowerCase()+'s';
+    const el = document.getElementById(key);
+    const items = archives.filter(a => a.cat === cat);
+    el.innerHTML = items.length ? items.map(a => `
+      <div class="archive-item">
+        <div class="archive-icon">${icons[a.cat]}</div>
+        <div class="archive-info">
+          <div class="archive-title">${a.title}</div>
+          <div class="archive-meta">${a.speaker} · ${a.date}</div>
+        </div>
+        ${a.link?`<a href="${a.link}" target="_blank" class="btn btn-outline btn-sm">Open</a>`:''}
+      </div>`).join('') : '<p style="color:var(--text-muted);font-size:12px">Nothing here yet.</p>';
+  });
+}
+
+function addArchive() {
+  const title = document.getElementById('ar-title').value.trim();
+  if (!title) { showToast('Please enter a title'); return; }
+  archives.unshift({id: Date.now(), title, cat: document.getElementById('ar-cat').value,
+    date: document.getElementById('ar-date').value || new Date().toISOString().split('T')[0],
+    speaker: document.getElementById('ar-speaker').value, link: document.getElementById('ar-link').value});
+  closeModal('archive-modal'); renderArchives(); showToast('✓ Item added to archive');
+}
+
+function selectChannel(el, ch) {
+  document.querySelectorAll('.comm-option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected'); currentChannel = ch;
+}
+
+function renderMessages() {
+  const el = document.getElementById('msg-history');
+  el.innerHTML = messages.map(m => `
+    <div class="req-item">
+      <div class="req-icon" style="background:var(--cream);font-size:18px">${m.channel==='SMS'?'📱':m.channel==='Email'?'📧':'💬'}</div>
+      <div class="req-body">
+        <div class="req-name">${m.subject}</div>
+        <div class="req-desc">${m.body.substring(0,60)}...</div>
+        <div class="req-meta">${m.channel} · ${m.audience} · ${m.date}</div>
+      </div>
+    </div>`).join('');
+}
+
+function sendMessage() {
+  const subj = document.getElementById('msg-subject').value.trim();
+  const body = document.getElementById('msg-body').value.trim();
+  if (!subj || !body) { showToast('Please fill in subject and message'); return; }
+  messages.unshift({channel: currentChannel, subject: subj, body,
+    audience: 'All members', date: new Date().toISOString().split('T')[0]});
+  document.getElementById('msg-subject').value = '';
+  document.getElementById('msg-body').value = '';
+  renderMessages(); showToast('✓ Message sent to members');
+}
+
+function setRating(n) {
+  currentRating = n;
+  const stars = document.getElementById('rating-stars').children;
+  for (let i = 0; i < stars.length; i++) stars[i].textContent = i < n ? '★' : '☆';
+}
+
+function renderSurveys() {
+  document.getElementById('survey-list').innerHTML = surveys.map(s => `
+    <div class="req-item">
+      <div class="req-body">
+        <div class="req-name">${s.name} · <span style="color:var(--gold)">${'★'.repeat(s.rating)}${'☆'.repeat(5-s.rating)}</span></div>
+        <div class="req-desc" style="margin-top:4px">${s.msg}</div>
+        <div class="req-meta">${s.type} · ${s.date}</div>
+      </div>
+    </div>`).join('');
+}
+
+function submitSurvey() {
+  const msg = document.getElementById('surv-msg').value.trim();
+  if (!msg) { showToast('Please enter a message'); return; }
+  surveys.unshift({name: document.getElementById('surv-name').value.trim() || 'Anonymous',
+    type: document.getElementById('surv-type').value, msg,
+    rating: currentRating || 5, date: new Date().toISOString().split('T')[0]});
+  document.getElementById('surv-name').value = '';
+  document.getElementById('surv-msg').value = '';
+  setRating(0); renderSurveys(); showToast('✓ Feedback submitted. Thank you!');
+}
+
+// Close modals on overlay click
+document.querySelectorAll('.modal-overlay').forEach(o => o.addEventListener('click', e => { if(e.target===o) o.classList.remove('open'); }));
+</script>
+</body>
+</html>
